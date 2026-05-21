@@ -30,7 +30,10 @@ const animateHide = (element, onHidden = null) => {
   element.dataset.isClosing = 'true';
   element.classList.remove('show');
 
+  let cleaned = false;
   const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
     if (element.dataset.isClosing === 'true') {
       element.style.display = 'none';
       onHidden?.();
@@ -42,7 +45,7 @@ const animateHide = (element, onHidden = null) => {
     if (e.target === element) cleanup();
   }, {once: true});
 
-  setTimeout(cleanup, 300);
+  setTimeout(cleanup, 250);
 };
 
 const toggleScrollLock = (shouldLock) => {
@@ -134,7 +137,6 @@ const openMainPopup = async (triggerElement, isOverlay = true) => {
       overlay = document.createElement('div');
       overlay.className = 'overlay';
       overlay.setAttribute('aria-hidden', 'true');
-      overlay.addEventListener('click', closeMainPopup);
       document.body.appendChild(overlay);
     }
     requestAnimationFrame(() => animateShow(overlay));
@@ -196,18 +198,18 @@ const renderPopupContent = (htmlText, type, wrapper, titleEl) => {
     }
   });
 
-  wrapper.innerHTML =
-      doc.body.childNodes.length === 0 ? '<p>No content available.</p>' : '';
-
-  if (doc.body.childNodes.length > 0) {
-    wrapper.append(...doc.body.childNodes);
-  }
-
   if (titleEl) {
     const firstHeader = doc.querySelector('h1, h2, h3');
     titleEl.textContent =
         firstHeader?.textContent || type[0].toUpperCase() + type.slice(1);
     firstHeader?.remove();
+  }
+
+  wrapper.innerHTML =
+      doc.body.childNodes.length === 0 ? '<p>No content available.</p>' : '';
+
+  if (doc.body.childNodes.length > 0) {
+    wrapper.append(...doc.body.childNodes);
   }
 
   adjustPreWidths(wrapper);
@@ -295,6 +297,11 @@ const createRipple = (event) => {
   circle.style.width = circle.style.height = `${diameter}px`;
   circle.style.left = `${event.clientX - rect.left - radius}px`;
   circle.style.top = `${event.clientY - rect.top - radius}px`;
+
+  const existingRipple = button.querySelector('.ripple');
+  if (existingRipple) {
+    existingRipple.remove();
+  }
 
   button.appendChild(circle);
 
@@ -385,7 +392,7 @@ const initializeSubMenus = () => {
 
       category.addEventListener('mouseleave', () => {
         if (window.innerWidth > 600)
-          hoverTimeout = setTimeout(closeSubmenu, 500);
+          hoverTimeout = setTimeout(closeSubmenu, 250);
       });
     }
 
@@ -618,6 +625,159 @@ const renderSingleMenu = (containerId, items) => {
   container.appendChild(fragment);
 };
 
+const downloadsData = {
+  emulators: [
+    {
+      title: 'Archive',
+      subtitle: 'Old Emulators',
+      type: 'menu',
+      menuId: 'old-emulators-popup',
+      sourceUrl: 'https://kr.2manygames.fr/src/',
+      sourceLabel: 'Source'
+    },
+    {
+      title: 'RMG-K',
+      subtitle: 'Nintendo 64',
+      type: 'single',
+      downloadUrl: 'https://github.com/Jay-Day/RMG-K/releases',
+      sourceUrl: 'https://github.com/Jay-Day/RMG-K'
+    },
+    {
+      title: 'Snes9x++',
+      subtitle: 'Super Nintendo',
+      type: 'single',
+      downloadUrl: 'https://github.com/horsepijjd/snes9xpp/releases',
+      sourceUrl: 'https://github.com/horsepijjd/snes9xpp'
+    }
+  ],
+  frontends: [{
+    title: 'RetroArch-K',
+    subtitle: 'Multisystem',
+    type: 'menu',
+    menuId: 'retroarch-k-popup',
+    sourceUrl: 'https://kr.2manygames.fr/retroarch-k-src'
+  }],
+  clients: [
+    {
+      title: 'Open Kaillera',
+      subtitle: 'C++',
+      type: 'single',
+      downloadUrl: 'https://kr.2manygames.fr/open-kaillera',
+      sourceUrl: 'https://kr.2manygames.fr/open-kaillera-src'
+    },
+    {
+      title: 'Supraclient',
+      subtitle: 'C++',
+      type: 'single',
+      downloadUrl: 'https://github.com/God-Weapon/SupraclientC/releases',
+      sourceUrl: 'https://github.com/God-Weapon/SupraclientC'
+    }
+  ],
+  servers: [
+    {
+      title: 'EmuLinker-K',
+      subtitle: 'Kotlin',
+      type: 'single',
+      downloadUrl: 'https://github.com/hopskipnfall/EmuLinker-K/releases',
+      sourceUrl: 'https://github.com/hopskipnfall/EmuLinker-K'
+    },
+    {
+      title: 'EmuLinkerSF',
+      subtitle: 'Java',
+      type: 'single',
+      downloadUrl: 'https://github.com/God-Weapon/EmuLinkerSF/releases',
+      sourceUrl: 'https://github.com/God-Weapon/EmuLinkerSF'
+    }
+  ]
+};
+
+const renderDownloads = () => {
+  for (const [category, items] of Object.entries(downloadsData)) {
+    const container =
+        document.getElementById(`${category}-downloads-container`);
+    if (!container) continue;
+
+    const fragment = document.createDocumentFragment();
+
+    for (const item of items) {
+      const row = document.createElement('div');
+      row.className = 'download-row';
+
+      const meta = document.createElement('div');
+      meta.className = 'download-meta';
+
+      const title = document.createElement('span');
+      title.className = 'download-title';
+      title.textContent = item.title;
+
+      const subtitle = document.createElement('span');
+      subtitle.className = 'download-subtitle';
+      subtitle.textContent = item.subtitle;
+
+      meta.append(title, subtitle);
+      row.appendChild(meta);
+
+      const buttons = document.createElement('div');
+      buttons.className = 'download-buttons';
+
+      if (item.type === 'menu') {
+        const popupWrapper = document.createElement('div');
+        popupWrapper.className = 'md3-chip-popup';
+        popupWrapper.id = item.menuId === 'old-emulators-popup' ?
+            'old-emulators-button' :
+            'retroarch-k-button';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'download-btn ripple-target';
+        btn.setAttribute('aria-haspopup', 'true');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.setAttribute('aria-controls', item.menuId);
+        btn.textContent = 'Download';
+
+        const popup = document.createElement('div');
+        popup.className = 'md3-small-popup';
+        popup.id = item.menuId;
+        popup.setAttribute('role', 'menu');
+        popup.setAttribute('aria-label', item.title);
+
+        popupWrapper.append(btn, popup);
+        buttons.appendChild(popupWrapper);
+      } else {
+        const dlnLink = document.createElement('a');
+        dlnLink.className = 'download-btn ripple-target';
+        dlnLink.href = item.downloadUrl;
+        if (item.downloadUrl.startsWith('http')) {
+          dlnLink.setAttribute('target', '_blank');
+          dlnLink.setAttribute('rel', 'noopener noreferrer');
+        }
+        dlnLink.setAttribute('aria-label', `Download ${item.title}`);
+        dlnLink.textContent = 'Download';
+        buttons.appendChild(dlnLink);
+      }
+
+      if (item.sourceUrl) {
+        const srcLink = document.createElement('a');
+        srcLink.className = 'src-btn ripple-target';
+        srcLink.href = item.sourceUrl;
+        if (item.sourceUrl.startsWith('http')) {
+          srcLink.setAttribute('target', '_blank');
+          srcLink.setAttribute('rel', 'noopener noreferrer');
+        }
+        srcLink.setAttribute('aria-label', `${item.title} source code`);
+        srcLink.textContent = item.sourceLabel || 'Source';
+        buttons.appendChild(srcLink);
+      }
+
+      row.appendChild(buttons);
+      fragment.appendChild(row);
+    }
+
+    container.appendChild(fragment);
+  }
+};
+
+renderDownloads();
 renderSingleMenu('retroarch-k-popup', retroArchData);
 renderMultiMenu('old-emulators-popup', oldEmulatorsData);
 initializeSubMenus();
@@ -688,6 +848,17 @@ const tablesState = {
       {key: 'playerCount', defaultValue: 0}, {key: 'serverName'},
       {key: 'location'}, {key: 'ipAddress', type: 'copy'}
     ]
+  },
+  p2p: {
+    data: [],
+    sortColumn: 'gameName',
+    sortDir: 'asc',
+    tbodyId: 'p2p-table-body',
+    tabId: 'p2p-tab',
+    url: 'https://kaillerareborn.2manygames.fr/p2p_list.json',
+    lastFetchTime: 0,
+    isFetching: false,
+    columns: [{key: 'gameName'}, {key: 'emulatorName'}, {key: 'userName'}]
   }
 };
 
@@ -718,9 +889,24 @@ const fetchData = async (type) => {
     const response = await fetch(state.url);
     if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
     const result = await response.json();
-    const data = Array.isArray(result.data) ?
+    let data = Array.isArray(result.data) ?
         result.data :
         (Array.isArray(result) ? result : []);
+
+    if (type === 'p2p') {
+      data = data.map(item => {
+        if (typeof item === 'string') {
+          const parts = item.split('|');
+          return {
+            gameName: parts[0] || '',
+            emulatorName: parts[1] || '',
+            userName: parts[2] || '',
+            ipAddress: parts[3] || ''
+          };
+        }
+        return item;
+      });
+    }
 
     state.data = data;
     renderTable(type);
@@ -763,12 +949,31 @@ const createCell = (text, type = 'text', options = {}) => {
     button.type = 'button';
     button.className = 'copy-btn-mini';
     button.textContent = 'Copy';
-    button.setAttribute('aria-label', `Copy IP ${text || 'unknown'}`);
+    button.setAttribute('aria-label', 'Copy IP address');
     button.addEventListener('click', () => copyToClipboard(text, button));
     wrapper.appendChild(button);
     td.appendChild(wrapper);
   } else {
-    td.textContent = text;
+    if (options.key === 'location') {
+      td.textContent = text;
+    } else if (
+        options.key === 'numUsers' || options.key === 'numGames' ||
+        options.key === 'playerCount') {
+      const span = document.createElement('span');
+      span.className = 'user-count-badge';
+      span.textContent = text;
+
+      const dot = document.createElement('span');
+      dot.className = 'status-dot';
+      const count = parseInt(text) || 0;
+      if (count > 0) {
+        dot.classList.add('status-active');
+      }
+      span.prepend(dot);
+      td.appendChild(span);
+    } else {
+      td.textContent = text;
+    }
     td.setAttribute('tabindex', '0');
   }
   return td;
@@ -786,6 +991,9 @@ const renderTable = (type) => {
     td.textContent = 'No data available.';
     tr.appendChild(td);
     tbody.appendChild(tr);
+    if (type === activeTab) {
+      updateCounterText(type);
+    }
     return;
   }
 
@@ -812,7 +1020,10 @@ const renderTable = (type) => {
     const row = document.createElement('tr');
     state.columns.forEach(col => {
       const value = item[col.key] ?? (col.defaultValue ?? 'N/A');
-      const options = col.type === 'link' ? {url: item[col.linkKey]} : {};
+      const options = {key: col.key};
+      if (col.type === 'link') {
+        options.url = item[col.linkKey];
+      }
       row.appendChild(createCell(value, col.type || 'text', options));
     });
     fragment.appendChild(row);
@@ -836,6 +1047,14 @@ const copyToClipboard = (text, button) => {
         button.textContent = 'Copied!';
         button.classList.add('copied');
         activeCopyButton = button;
+
+        setTimeout(() => {
+          if (activeCopyButton === button) {
+            button.textContent = 'Copy';
+            button.classList.remove('copied');
+            activeCopyButton = null;
+          }
+        }, 2000);
       })
       .catch(err => console.error('Copy failed', err));
 };
@@ -871,7 +1090,7 @@ const switchTab = (tab) => {
     chip.setAttribute('aria-selected', isActive);
   });
 
-  ['servers', 'games'].forEach(type => {
+  Object.keys(tablesState).forEach(type => {
     const tabElement = document.getElementById(tablesState[type].tabId);
     tabElement?.classList.toggle('list-tab--hidden', type !== tab);
   });
@@ -883,7 +1102,12 @@ const updateCounterText = (type) => {
   const counter = document.getElementById('list-counter');
   if (!counter) return;
   const count = tablesState[type].data.length;
-  const label = type === 'servers' ? 'servers' : 'games';
+  let label;
+  if (type === 'servers') {
+    label = count === 1 ? 'server' : 'servers';
+  } else {
+    label = count === 1 ? 'game' : 'games';
+  }
   counter.textContent = `${count} ${label}`;
 };
 
@@ -910,7 +1134,7 @@ const initializeTables = () => {
   document.getElementById('refresh-active-list')
       ?.addEventListener('click', () => fetchData(activeTab));
 
-  ['servers', 'games'].forEach(type => {
+  Object.keys(tablesState).forEach(type => {
     const state = tablesState[type];
     const table = document.getElementById(state.tbodyId).closest('table');
     table.querySelectorAll('th.sortable').forEach(th => {
