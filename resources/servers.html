@@ -1,8 +1,47 @@
+<h2><u>Direlera-rs</u></h2>
+
+<h3>How to configure it</h3>
+
+For a minimal setup, edit these values in the <code>config.toml</code> file:
+
+<ul>
+    <li><code>enabled = true</code></li>
+    <li><code>server_name = ""</code></li>
+    <li><code>server_location = ""</code></li>
+    <li><code>#server_address = ""</code> *</li>
+</ul>
+
+<p class="note">* Optional: uncomment this line and include your server IP address to make it appear in the official Master Server List.</p>
+
+<h3>How to run it</h3>
+
+<h4>Linux</h4>
+
+<ul>
+    <li><code>$ cd /path/server_folder</code></li>
+    <li><code>$ chmod +x *</code></li>
+    <li><code>$ ./start.sh</code></li>
+</ul>
+
+<h4>macOS/Windows</h4>
+
+<ul>
+    <li>Double click on the <code>direlera-rs</code> file.</li>
+</ul>
+
+<h3>How to update it</h3>
+
+<ul>
+    <li>Replace the main <code>direlera-rs</code> file.</li>
+    <li>Restart Direlera-rs.</li>
+</ul>
+
+
 <h2><u>EmuLinker-K</u></h2>
 
 <h3>How to configure it</h3>
 
-For a minimal setup, simply edit these values in the <code>emulinker.cfg</code> file:
+For a minimal setup, edit these values in the <code>emulinker.cfg</code> file:
 
 <ul>
     <li><code>masterList.serverName=</code></li>
@@ -10,14 +49,14 @@ For a minimal setup, simply edit these values in the <code>emulinker.cfg</code> 
     <li><code>masterList.serverConnectAddress=</code> *</li>
 </ul>
 
-<p class="note">* Include the IPv4 address to make your server appear in the Kaillera Master Server List.</p>
+<p class="note">* Optional: include your server IP address to make it appear in the official Master Server List.</p>
 
 <h3>How to run it</h3>
 
 <h4>Linux</h4>
 
 <ul>
-    <li>Install Java: *
+    <li>Install Java:
         <pre><code>$ sudo apt install openjdk-25-jdk      # Debian based distros
 $ sudo dnf install java-25-openjdk     # Red Hat based distros
 $ sudo pacman -S jdk-openjdk           # Arch based distros
@@ -43,9 +82,6 @@ $ sudo zypper install java-25-openjdk  # SUSE based distros</code></pre>
                 rel="noopener noreferrer" title="OpenJDK">Java</a></strong>.</li>
     <li><code>server.bat</code></li>
 </ul>
-
-<p class="note">* Change the number to 21 if the latest LTS version isn't yet available in your distro's repositories.
-</p>
 
 <h3>How to update it</h3>
 

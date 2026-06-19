@@ -48,91 +48,132 @@
 
 <body>
 
-  <header class="md3-header">
-    <div class="md3-header-container container">
+  <header class="glass-header">
+    <div class="glass-header-container container">
       <h1 class="visually-hidden">Kaillera Reborn - Netplay for Emulators</h1>
       <a href="https://kaillerareborn.github.io" aria-label="Kaillera Reborn home">
-        <img src="images/kaillerareborn_logo.png" alt="Kaillera Reborn" class="md3-logo" fetchpriority="high"
+        <img src="images/kaillerareborn_logo.png" alt="Kaillera Reborn" class="glass-logo" fetchpriority="high"
           loading="eager" decoding="async">
       </a>
     </div>
   </header>
 
-  <main id="main-content" class="md3-main container" aria-label="Main content">
-    <section id="downloads" class="md3-section">
+  <main id="main-content" class="glass-main container" aria-label="Main content">
+    <section id="downloads" class="glass-section">
       <div class="content-layout-grid">
-        <aside class="downloads-card md3-card">
-          <div class="md3-card-content">
+        <aside class="downloads-card glass-card">
+          <div class="glass-card-content">
 
-            <div class="downloads-section">
-              <header class="sidebar-section-header">
-                <h3 class="md3-title-medium">Emulators</h3>
+            <div class="sidebar-tabs" role="tablist" aria-label="Download categories">
+              <div class="sidebar-tab-indicator" aria-hidden="true"></div>
+              <button type="button" id="tab-emulators" class="sidebar-tab sidebar-tab--active"
+                data-sidebar-tab="emulators" role="tab" aria-selected="true" aria-controls="emulators-panel">
+                <span class="sidebar-tab-label">Emulators</span>
+              </button>
+              <button type="button" id="tab-clients" class="sidebar-tab" data-sidebar-tab="clients" role="tab"
+                aria-selected="false" aria-controls="clients-panel">
+                <span class="sidebar-tab-label">Clients</span>
+              </button>
+              <button type="button" id="tab-servers" class="sidebar-tab" data-sidebar-tab="servers" role="tab"
+                aria-selected="false" aria-controls="servers-panel">
+                <span class="sidebar-tab-label">Servers</span>
+              </button>
+            </div>
+
+            <div class="sidebar-tab-panel" id="emulators-panel" role="tabpanel" aria-labelledby="tab-emulators">
+              <div class="sidebar-panel-header">
+                <h3 class="glass-title-medium">Emulators</h3>
                 <div class="info-icon">
                   <button type="button" class="icon-button" data-trigger-popup="emulators"
                     data-source="resources/emulators.html" aria-label="Information about emulators">
                     <img src="images/info_icon.svg" alt="Info" loading="lazy">
                   </button>
                 </div>
-              </header>
+              </div>
               <div id="emulators-downloads-container"></div>
-            </div>
-
-            <div class="downloads-section">
-              <header class="sidebar-section-header">
-                <h3 class="md3-title-medium">Front-ends</h3>
-                <div class="info-icon">
-                  <button type="button" class="icon-button" data-trigger-popup="frontends"
-                    data-source="resources/frontends.html" aria-label="Information about front-ends">
-                    <img src="images/info_icon.svg" alt="Info" loading="lazy">
-                  </button>
+              <div class="sidebar-subsection">
+                <div class="sidebar-panel-header sidebar-panel-header--subsection">
+                  <h3 class="glass-title-medium">Frontends</h3>
+                  <div class="info-icon">
+                    <button type="button" class="icon-button" data-trigger-popup="frontends"
+                      data-source="resources/frontends.html" aria-label="Information about frontends">
+                      <img src="images/info_icon.svg" alt="Info" loading="lazy">
+                    </button>
+                  </div>
                 </div>
-              </header>
-              <div id="frontends-downloads-container"></div>
+                <div id="frontends-downloads-container"></div>
+              </div>
             </div>
 
-            <div class="downloads-section">
-              <header class="sidebar-section-header">
-                <h3 class="md3-title-medium">Kaillera clients</h3>
+            <div class="sidebar-tab-panel sidebar-tab-panel--hidden" id="clients-panel" role="tabpanel"
+              aria-labelledby="tab-clients">
+              <div class="sidebar-panel-header">
+                <h3 class="glass-title-medium">Clients</h3>
                 <div class="info-icon">
                   <button type="button" class="icon-button" data-trigger-popup="clients"
                     data-source="resources/clients.html" aria-label="Information about clients">
                     <img src="images/info_icon.svg" alt="Info" loading="lazy">
                   </button>
                 </div>
-              </header>
+              </div>
               <div id="clients-downloads-container"></div>
             </div>
 
-            <div class="downloads-section">
-              <header class="sidebar-section-header">
-                <h3 class="md3-title-medium">Kaillera servers</h3>
+            <div class="sidebar-tab-panel sidebar-tab-panel--hidden" id="servers-panel" role="tabpanel"
+              aria-labelledby="tab-servers">
+              <div class="sidebar-panel-header">
+                <h3 class="glass-title-medium">Servers</h3>
                 <div class="info-icon">
                   <button type="button" class="icon-button" data-trigger-popup="servers"
                     data-source="resources/servers.html" aria-label="Information about servers">
                     <img src="images/info_icon.svg" alt="Info" loading="lazy">
                   </button>
                 </div>
-              </header>
+              </div>
               <div id="servers-downloads-container"></div>
             </div>
 
           </div>
         </aside>
 
-        <article class="tables-card md3-card" id="main-list-card">
-          <div class="md3-card-header">
-            <div class="md3-header-content-wrapper">
-              <div class="md3-chip-set tab-switcher" role="tablist">
-                <button type="button" class="md3-chip md3-chip--active ripple-target" id="btn-show-servers"
-                  data-tab="servers" role="tab" aria-selected="true"><span class="md3-chip-text">Master Servers
-                    List</span></button>
-                <button type="button" class="md3-chip ripple-target" id="btn-show-games" data-tab="games" role="tab"
-                  aria-selected="false"><span class="md3-chip-text">Waiting Games List</span></button>
-                <button type="button" class="md3-chip ripple-target" id="btn-show-p2p" data-tab="p2p" role="tab"
-                  aria-selected="false"><span class="md3-chip-text">P2P Games List</span></button>
+        <article class="tables-card glass-card" id="main-list-card">
+          <div class="glass-card-header">
+            <div class="glass-header-content-wrapper">
+              <div class="sidebar-tabs tab-switcher" role="tablist" aria-label="List tabs">
+                <div class="sidebar-tab-indicator" aria-hidden="true"></div>
+                <button type="button" class="sidebar-tab sidebar-tab--active" id="btn-show-servers" data-tab="servers"
+                  role="tab" aria-selected="true">
+                  <span class="sidebar-tab-label">Master Server List</span>
+                </button>
+                <button type="button" class="sidebar-tab" id="btn-show-games" data-tab="games" role="tab"
+                  aria-selected="false">
+                  <span class="sidebar-tab-label">Waiting Game List</span>
+                </button>
+                <button type="button" class="sidebar-tab" id="btn-show-p2p" data-tab="p2p" role="tab"
+                  aria-selected="false">
+                  <span class="sidebar-tab-label">P2P Game List</span>
+                </button>
+              </div>
+              <div class="search-input-wrapper" role="search">
+                <label for="table-search" class="visually-hidden">Search list</label>
+                <input type="search" id="table-search" class="glass-search-input" placeholder="Search..."
+                  autocomplete="off" aria-label="Search the active list">
+                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <button type="button" class="search-clear-btn" id="search-clear-btn" aria-label="Clear search"
+                  tabindex="-1">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
               </div>
               <div class="header-actions-group">
-                <span id="list-counter" class="md3-body-small list-counter"></span>
+                <span id="list-counter" class="glass-body-small list-counter" aria-live="polite"></span>
                 <button type="button" class="icon-button refresh-button" id="refresh-active-list"
                   aria-label="Refresh active list">
                   <img src="images/refresh_icon.svg" alt="Refresh icon" loading="lazy">
@@ -140,9 +181,10 @@
               </div>
             </div>
           </div>
-          <div class="md3-card-content">
-            <div class="table-container list-tab" id="servers-tab" role="tabpanel" aria-labelledby="btn-show-servers">
-              <table id="server-table" class="md3-table">
+          <div class="glass-card-content">
+            <div class="glass-table-container list-tab" id="servers-tab" role="tabpanel"
+              aria-labelledby="btn-show-servers">
+              <table id="server-table" class="glass-table">
                 <thead>
                   <tr>
                     <th class="sortable" data-sort="serverName">Server</th>
@@ -156,9 +198,9 @@
                 <tbody id="server-table-body"></tbody>
               </table>
             </div>
-            <div class="table-container list-tab list-tab--hidden" id="games-tab" role="tabpanel"
+            <div class="glass-table-container list-tab list-tab--hidden" id="games-tab" role="tabpanel"
               aria-labelledby="btn-show-games">
-              <table id="game-table" class="md3-table">
+              <table id="game-table" class="glass-table">
                 <thead>
                   <tr>
                     <th class="sortable" data-sort="gameName">Game</th>
@@ -173,9 +215,9 @@
                 <tbody id="game-table-body"></tbody>
               </table>
             </div>
-            <div class="table-container list-tab list-tab--hidden" id="p2p-tab" role="tabpanel"
+            <div class="glass-table-container list-tab list-tab--hidden" id="p2p-tab" role="tabpanel"
               aria-labelledby="btn-show-p2p">
-              <table id="p2p-table" class="md3-table">
+              <table id="p2p-table" class="glass-table">
                 <thead>
                   <tr>
                     <th class="sortable" data-sort="gameName">Game</th>
@@ -188,42 +230,44 @@
             </div>
           </div>
         </article>
+      </div>
 
-        <article class="about-card md3-card info-card">
-          <div class="md3-card-content">
+      <div class="below-grid">
+        <article class="footer-card glass-card" id="footer-section-card">
+          <div class="glass-card-content">
+            <nav class="glass-footer-links" aria-label="Footer links">
+              <a class="glass-link" href="https://2manygames.fr/" target="_blank" rel="noopener noreferrer">2Many
+                Games</a>
+              <a class="glass-link" href="https://god-weapon.github.io/" target="_blank" rel="noopener noreferrer">God
+                Weapon</a>
+            </nav>
+            <hr class="glass-footer-hr" aria-hidden="true">
+            <nav class="glass-social-container" aria-label="Social media links">
+              <a class="glass-social-link" href="https://bsky.app/profile/kaillerareborn.bsky.social" target="_blank"
+                rel="noopener noreferrer" aria-label="Bluesky"><img src="images/bluesky_logo.svg" alt="Bluesky"
+                  class="glass-social-icon" loading="lazy"></a>
+              <a class="glass-social-link" href="https://mastodon.social/@kaillerareborn" target="_blank"
+                rel="noopener noreferrer" aria-label="Mastodon"><img src="images/mastodon_logo.svg" alt="Mastodon"
+                  class="glass-social-icon" loading="lazy"></a>
+              <a class="glass-social-link" href="https://twitter.com/kaillerareborn" target="_blank"
+                rel="noopener noreferrer" aria-label="Twitter"><img src="images/twitter_logo.svg" alt="Twitter"
+                  class="glass-social-icon" loading="lazy"></a>
+              <a class="glass-social-link" href="mailto:kaillerareborn@secria.me" aria-label="Email"><img
+                  src="images/email_icon.svg" alt="Email" class="glass-social-icon" loading="lazy"></a>
+            </nav>
+            <p class="glass-body-small copyright-text">&copy; 2026 Kaillera Reborn</p>
+          </div>
+        </article>
+
+        <article class="about-card glass-card info-card">
+          <div class="glass-card-content">
             <p><strong>Kaillera</strong> offers the possibility to play retro games online using emulators with
               Kaillera support. It consists of a client and a server: the client functions are embedded in the
               emulators, while the server is a standalone application that needs to be run separately.</p>
             <p><a href="https://github.com/kaillerareborn/kaillerareborn.github.io?tab=readme-ov-file#kaillera-reborn"
                 aria-label="Learn more about Kaillera Reborn"><strong>Kaillera Reborn</strong></a> is a community
               focused on maintaining the network by improving Kaillera software and hosting game servers in
-              different locations. We also provide lists for EmuLinker-based servers and P2P game rooms.</p>
-          </div>
-        </article>
-
-        <article class="footer-card md3-card" id="footer-section-card">
-          <div class="md3-card-content">
-            <nav class="md3-footer-links" aria-label="Footer links">
-              <a class="md3-link" href="https://2manygames.fr/" target="_blank" rel="noopener noreferrer">2Many
-                Games</a>
-              <a class="md3-link" href="https://god-weapon.github.io/" target="_blank" rel="noopener noreferrer">God
-                Weapon</a>
-            </nav>
-            <hr class="md3-footer-hr" aria-hidden="true">
-            <nav class="md3-social-container" aria-label="Social media links">
-              <a class="md3-social-link" href="https://bsky.app/profile/kaillerareborn.bsky.social" target="_blank"
-                rel="noopener noreferrer" aria-label="Bluesky"><img src="images/bluesky_logo.svg" alt="Bluesky"
-                  class="md3-social-icon" loading="lazy"></a>
-              <a class="md3-social-link" href="https://mastodon.social/@kaillerareborn" target="_blank"
-                rel="noopener noreferrer" aria-label="Mastodon"><img src="images/mastodon_logo.svg" alt="Mastodon"
-                  class="md3-social-icon" loading="lazy"></a>
-              <a class="md3-social-link" href="https://twitter.com/kaillerareborn" target="_blank"
-                rel="noopener noreferrer" aria-label="Twitter"><img src="images/twitter_logo.svg" alt="Twitter"
-                  class="md3-social-icon" loading="lazy"></a>
-              <a class="md3-social-link" href="mailto:kaillerareborn@secria.me" aria-label="Email"><img
-                  src="images/email_icon.svg" alt="Email" class="md3-social-icon" loading="lazy"></a>
-            </nav>
-            <p class="md3-body-small copyright-text">&copy; 2026 Kaillera Reborn</p>
+              different locations. We also provide lists for modern servers and P2P game rooms.</p>
           </div>
         </article>
       </div>
@@ -231,12 +275,10 @@
   </main>
 
   <div id="popup" class="popup" aria-hidden="true" role="dialog" aria-modal="true" inert>
-    <div class="popup-content" tabindex="-1" aria-labelledby="popup-title" aria-describedby="popup-description">
+    <div class="popup-content" tabindex="-1" aria-labelledby="popup-title">
       <button type="button" class="close" aria-label="Close dialog"><span aria-hidden="true">&times;</span></button>
-      <div id="popup-content-wrapper" aria-live="polite" aria-atomic="true">
-        <h2 id="popup-title">Loading...</h2>
-        <p id="popup-description">Content is being loaded...</p>
-      </div>
+      <h2 id="popup-title">Loading...</h2>
+      <div id="popup-content-wrapper" aria-live="polite" aria-atomic="true"></div>
     </div>
   </div>
   <div class="overlay" aria-hidden="true"></div>

@@ -111,11 +111,10 @@ const handlePopupKeydown = (e) => {
   trapFocus(popup, e);
 };
 
-const openMainPopup = async (triggerElement, isOverlay = true) => {
+const openMainPopup = async (triggerElement) => {
   const popup = document.getElementById('popup');
   const popupContentWrapper = document.getElementById('popup-content-wrapper');
   const popupTitle = document.getElementById('popup-title');
-  const popupDescription = document.getElementById('popup-description');
   const type = triggerElement.getAttribute('data-trigger-popup');
   const url = triggerElement.getAttribute('data-source');
 
@@ -129,18 +128,10 @@ const openMainPopup = async (triggerElement, isOverlay = true) => {
 
   popupContentWrapper.innerHTML = skeletonHTML;
 
-  if (isOverlay) {
-    toggleScrollLock(true);
+  toggleScrollLock(true);
 
-    let overlay = document.querySelector('.overlay');
-    if (!overlay) {
-      overlay = document.createElement('div');
-      overlay.className = 'overlay';
-      overlay.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(overlay);
-    }
-    requestAnimationFrame(() => animateShow(overlay));
-  }
+  const overlay = document.querySelector('.overlay');
+  if (overlay) requestAnimationFrame(() => animateShow(overlay));
 
   popup.removeAttribute('aria-hidden');
   popup.removeAttribute('inert');
@@ -200,8 +191,8 @@ const renderPopupContent = (htmlText, type, wrapper, titleEl) => {
 
   if (titleEl) {
     const firstHeader = doc.querySelector('h1, h2, h3');
-    titleEl.textContent =
-        firstHeader?.textContent || type[0].toUpperCase() + type.slice(1);
+    titleEl.innerHTML =
+        firstHeader?.innerHTML || type[0].toUpperCase() + type.slice(1);
     firstHeader?.remove();
   }
 
@@ -244,11 +235,7 @@ const closeMainPopup = () => {
     popup.setAttribute('inert', '');
   });
 
-  animateHide(overlay, () => {
-    if (overlay && !overlay.classList.contains('show')) {
-      overlay.remove();
-    }
-  });
+  animateHide(overlay);
 
   setTimeout(() => {
     toggleScrollLock(false);
@@ -319,7 +306,7 @@ document.addEventListener('click', (e) => {
   const popupTrigger = e.target.closest('[data-trigger-popup]');
   if (popupTrigger) {
     e.preventDefault();
-    openMainPopup(popupTrigger, true);
+    openMainPopup(popupTrigger);
     return;
   }
 
@@ -632,8 +619,7 @@ const downloadsData = {
       subtitle: 'Old Emulators',
       type: 'menu',
       menuId: 'old-emulators-popup',
-      sourceUrl: 'https://kr.2manygames.fr/src/',
-      sourceLabel: 'Source'
+      sourceUrl: 'https://kr.2manygames.fr/src/'
     },
     {
       title: 'RMG-K',
@@ -648,15 +634,16 @@ const downloadsData = {
       type: 'single',
       downloadUrl: 'https://github.com/horsepijjd/snes9xpp/releases',
       sourceUrl: 'https://github.com/horsepijjd/snes9xpp'
+    },
+    {
+      title: 'RetroArch-K',
+      subtitle: 'Multisystem',
+      type: 'menu',
+      menuId: 'retroarch-k-popup',
+      sourceUrl: 'https://kr.2manygames.fr/retroarch-k-src',
+      containerId: 'frontends-downloads-container'
     }
   ],
-  frontends: [{
-    title: 'RetroArch-K',
-    subtitle: 'Multisystem',
-    type: 'menu',
-    menuId: 'retroarch-k-popup',
-    sourceUrl: 'https://kr.2manygames.fr/retroarch-k-src'
-  }],
   clients: [
     {
       title: 'Open Kaillera',
@@ -675,6 +662,13 @@ const downloadsData = {
   ],
   servers: [
     {
+      title: 'Direlera-rs',
+      subtitle: 'Rust',
+      type: 'single',
+      downloadUrl: 'https://github.com/caromdreamer/direlera-rs/releases',
+      sourceUrl: 'https://github.com/caromdreamer/direlera-rs'
+    },
+    {
       title: 'EmuLinker-K',
       subtitle: 'Kotlin',
       type: 'single',
@@ -691,89 +685,97 @@ const downloadsData = {
   ]
 };
 
-const renderDownloads = () => {
-  for (const [category, items] of Object.entries(downloadsData)) {
-    const container =
-        document.getElementById(`${category}-downloads-container`);
-    if (!container) continue;
+const buildDownloadRow = (item) => {
+  const row = document.createElement('div');
+  row.className = 'download-row';
 
-    const fragment = document.createDocumentFragment();
+  const meta = document.createElement('div');
+  meta.className = 'download-meta';
 
-    for (const item of items) {
-      const row = document.createElement('div');
-      row.className = 'download-row';
+  const title = document.createElement('span');
+  title.className = 'download-title';
+  title.textContent = item.title;
 
-      const meta = document.createElement('div');
-      meta.className = 'download-meta';
+  const subtitle = document.createElement('span');
+  subtitle.className = 'download-subtitle';
+  subtitle.textContent = item.subtitle;
 
-      const title = document.createElement('span');
-      title.className = 'download-title';
-      title.textContent = item.title;
+  meta.append(title, subtitle);
+  row.appendChild(meta);
 
-      const subtitle = document.createElement('span');
-      subtitle.className = 'download-subtitle';
-      subtitle.textContent = item.subtitle;
+  const buttons = document.createElement('div');
+  buttons.className = 'download-buttons';
 
-      meta.append(title, subtitle);
-      row.appendChild(meta);
+  if (item.type === 'menu') {
+    const popupWrapper = document.createElement('div');
+    popupWrapper.className = 'md3-chip-popup';
+    popupWrapper.id = item.menuId === 'old-emulators-popup' ?
+        'old-emulators-button' :
+        'retroarch-k-button';
 
-      const buttons = document.createElement('div');
-      buttons.className = 'download-buttons';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'download-btn ripple-target';
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', item.menuId);
+    btn.textContent = 'Download';
 
-      if (item.type === 'menu') {
-        const popupWrapper = document.createElement('div');
-        popupWrapper.className = 'md3-chip-popup';
-        popupWrapper.id = item.menuId === 'old-emulators-popup' ?
-            'old-emulators-button' :
-            'retroarch-k-button';
+    const popup = document.createElement('div');
+    popup.className = 'md3-small-popup';
+    popup.id = item.menuId;
+    popup.setAttribute('role', 'menu');
+    popup.setAttribute('aria-label', item.title);
 
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'download-btn ripple-target';
-        btn.setAttribute('aria-haspopup', 'true');
-        btn.setAttribute('aria-expanded', 'false');
-        btn.setAttribute('aria-controls', item.menuId);
-        btn.textContent = 'Download';
-
-        const popup = document.createElement('div');
-        popup.className = 'md3-small-popup';
-        popup.id = item.menuId;
-        popup.setAttribute('role', 'menu');
-        popup.setAttribute('aria-label', item.title);
-
-        popupWrapper.append(btn, popup);
-        buttons.appendChild(popupWrapper);
-      } else {
-        const dlnLink = document.createElement('a');
-        dlnLink.className = 'download-btn ripple-target';
-        dlnLink.href = item.downloadUrl;
-        if (item.downloadUrl.startsWith('http')) {
-          dlnLink.setAttribute('target', '_blank');
-          dlnLink.setAttribute('rel', 'noopener noreferrer');
-        }
-        dlnLink.setAttribute('aria-label', `Download ${item.title}`);
-        dlnLink.textContent = 'Download';
-        buttons.appendChild(dlnLink);
-      }
-
-      if (item.sourceUrl) {
-        const srcLink = document.createElement('a');
-        srcLink.className = 'src-btn ripple-target';
-        srcLink.href = item.sourceUrl;
-        if (item.sourceUrl.startsWith('http')) {
-          srcLink.setAttribute('target', '_blank');
-          srcLink.setAttribute('rel', 'noopener noreferrer');
-        }
-        srcLink.setAttribute('aria-label', `${item.title} source code`);
-        srcLink.textContent = item.sourceLabel || 'Source';
-        buttons.appendChild(srcLink);
-      }
-
-      row.appendChild(buttons);
-      fragment.appendChild(row);
+    popupWrapper.append(btn, popup);
+    buttons.appendChild(popupWrapper);
+  } else {
+    const dlnLink = document.createElement('a');
+    dlnLink.className = 'download-btn ripple-target';
+    dlnLink.href = item.downloadUrl;
+    if (item.downloadUrl.startsWith('http')) {
+      dlnLink.setAttribute('target', '_blank');
+      dlnLink.setAttribute('rel', 'noopener noreferrer');
     }
+    dlnLink.setAttribute('aria-label', `Download ${item.title}`);
+    dlnLink.textContent = 'Download';
+    buttons.appendChild(dlnLink);
+  }
 
-    container.appendChild(fragment);
+  if (item.sourceUrl) {
+    const srcLink = document.createElement('a');
+    srcLink.className = 'src-btn ripple-target';
+    srcLink.href = item.sourceUrl;
+    if (item.sourceUrl.startsWith('http')) {
+      srcLink.setAttribute('target', '_blank');
+      srcLink.setAttribute('rel', 'noopener noreferrer');
+    }
+    srcLink.setAttribute('aria-label', `${item.title} source code`);
+    srcLink.textContent = item.sourceLabel || 'Source';
+    buttons.appendChild(srcLink);
+  }
+
+  row.appendChild(buttons);
+  return row;
+};
+
+const renderDownloads = () => {
+  const fragmentsByContainer = new Map();
+
+  for (const [category, items] of Object.entries(downloadsData)) {
+    for (const item of items) {
+      const containerId = item.containerId || `${category}-downloads-container`;
+      if (!fragmentsByContainer.has(containerId)) {
+        fragmentsByContainer.set(
+            containerId, document.createDocumentFragment());
+      }
+      fragmentsByContainer.get(containerId).appendChild(buildDownloadRow(item));
+    }
+  }
+
+  for (const [containerId, fragment] of fragmentsByContainer) {
+    const container = document.getElementById(containerId);
+    if (container) container.appendChild(fragment);
   }
 };
 
@@ -794,7 +796,7 @@ const initIntersectionObserver = () => {
     }
   }, {threshold: 0.1, rootMargin: '50px'});
 
-  for (const card of document.querySelectorAll('.md3-card')) {
+  for (const card of document.querySelectorAll('.glass-card')) {
     observer.observe(card);
   }
 };
@@ -807,20 +809,20 @@ const debounce = (func, wait) => {
   };
 };
 
-const handleResize = debounce(() => {
+const handleResize = () => {
   const activeChip = document.querySelector('.md3-chip-popup.md3-chip--active');
   if (activeChip)
     checkPopupPosition(
         activeChip, activeChip.querySelector('.md3-small-popup'));
-}, 150);
-
-window.addEventListener('resize', handleResize);
+};
 
 let activeTab = 'servers';
+let searchQuery = '';
 
 const tablesState = {
   servers: {
     data: [],
+    filteredData: [],
     sortColumn: 'numUsers',
     sortDir: 'desc',
     tbodyId: 'server-table-body',
@@ -836,6 +838,7 @@ const tablesState = {
   },
   games: {
     data: [],
+    filteredData: [],
     sortColumn: 'gameName',
     sortDir: 'asc',
     tbodyId: 'game-table-body',
@@ -851,6 +854,7 @@ const tablesState = {
   },
   p2p: {
     data: [],
+    filteredData: [],
     sortColumn: 'gameName',
     sortDir: 'asc',
     tbodyId: 'p2p-table-body',
@@ -900,8 +904,7 @@ const fetchData = async (type) => {
           return {
             gameName: parts[0] || '',
             emulatorName: parts[1] || '',
-            userName: parts[2] || '',
-            ipAddress: parts[3] || ''
+            userName: parts[2] || ''
           };
         }
         return item;
@@ -912,15 +915,20 @@ const fetchData = async (type) => {
     renderTable(type);
   } catch (error) {
     console.error(`Failed to fetch ${type} list:`, error);
+    state.data = [];
+    state.filteredData = [];
     const tbody = document.getElementById(state.tbodyId);
     if (tbody) {
       const tr = document.createElement('tr');
       const td = document.createElement('td');
-      td.colSpan = 10;
+      td.colSpan = state.columns.length;
       td.textContent = `Failed to load ${type} list.`;
       tr.appendChild(td);
       tbody.innerHTML = '';
       tbody.appendChild(tr);
+    }
+    if (type === activeTab) {
+      updateCounterText(type);
     }
   } finally {
     if (refreshButton && activeTab === type) {
@@ -979,25 +987,59 @@ const createCell = (text, type = 'text', options = {}) => {
   return td;
 };
 
+const filterData = (type) => {
+  const state = tablesState[type];
+  if (!searchQuery) {
+    state.filteredData = state.data;
+    return;
+  }
+  const query = searchQuery.toLowerCase();
+  state.filteredData = state.data.filter(item => state.columns.some(col => {
+    const val = item[col.key];
+    return val != null && String(val).toLowerCase().includes(query);
+  }));
+};
+
+const renderEmptyStateRow = (tbody, colCount, icon, text, subtext = '') => {
+  const tr = document.createElement('tr');
+  const td = document.createElement('td');
+  td.colSpan = colCount;
+  td.innerHTML = '<div class="empty-state">' +
+      `<span class="empty-state-icon" aria-hidden="true">${icon}</span>` +
+      `<span class="empty-state-text">${text}</span>` +
+      (subtext ? `<span class="empty-state-subtext">${subtext}</span>` : '') +
+      '</div>';
+  tr.appendChild(td);
+  tbody.appendChild(tr);
+};
+
 const renderTable = (type) => {
   const state = tablesState[type];
   const tbody = document.getElementById(state.tbodyId);
   tbody.innerHTML = '';
 
+  filterData(type);
+
   if (state.data.length === 0) {
-    const tr = document.createElement('tr');
-    const td = document.createElement('td');
-    td.colSpan = 10;
-    td.textContent = 'No data available.';
-    tr.appendChild(td);
-    tbody.appendChild(tr);
+    renderEmptyStateRow(
+        tbody, state.columns.length, '\u2601', 'No data available');
     if (type === activeTab) {
       updateCounterText(type);
     }
     return;
   }
 
-  const sortedData = state.data.toSorted((a, b) => {
+  if (state.filteredData.length === 0) {
+    renderEmptyStateRow(
+        tbody, state.columns.length, '\uD83D\uDD0D', 'No results found',
+        'Try a different search term');
+    if (type === activeTab) {
+      updateCounterText(type);
+    }
+    return;
+  }
+
+  const sortedData = state.filteredData.toSorted((a, b) => {
     let valA = a[state.sortColumn] ?? '';
     let valB = b[state.sortColumn] ?? '';
 
@@ -1081,13 +1123,41 @@ const handleSort = (type, column, headerElement) => {
   renderTable(type);
 };
 
+const updateTabIndicator = (tabsContainer) => {
+  const indicator = tabsContainer.querySelector('.sidebar-tab-indicator');
+  const activeTab = tabsContainer.querySelector('.sidebar-tab--active');
+  if (!indicator || !activeTab) return;
+
+  const tabRect = activeTab.getBoundingClientRect();
+  const containerRect = tabsContainer.getBoundingClientRect();
+
+  const left = tabRect.left - containerRect.left;
+  const width = tabRect.width;
+
+  indicator.style.transform = `translateX(${left}px)`;
+  indicator.style.width = `${width}px`;
+};
+
+const updateAllTabIndicators = () => {
+  document.querySelectorAll('.sidebar-tabs').forEach(container => {
+    updateTabIndicator(container);
+  });
+};
+
 const switchTab = (tab) => {
   activeTab = tab;
 
-  document.querySelectorAll('.tab-switcher .md3-chip').forEach(chip => {
-    const isActive = chip.dataset.tab === tab;
-    chip.classList.toggle('md3-chip--active', isActive);
-    chip.setAttribute('aria-selected', isActive);
+  const searchInput = document.getElementById('table-search');
+  if (searchInput) {
+    searchInput.value = '';
+    searchQuery = '';
+    searchInput.closest('.search-input-wrapper')?.classList.remove('has-value');
+  }
+
+  document.querySelectorAll('.tab-switcher .sidebar-tab').forEach(tabBtn => {
+    const isActive = tabBtn.dataset.tab === tab;
+    tabBtn.classList.toggle('sidebar-tab--active', isActive);
+    tabBtn.setAttribute('aria-selected', isActive);
   });
 
   Object.keys(tablesState).forEach(type => {
@@ -1096,43 +1166,130 @@ const switchTab = (tab) => {
   });
   fetchData(tab);
   updateCounterText(tab);
+
+  const tabSwitcher = document.querySelector('.tab-switcher');
+  if (tabSwitcher) updateTabIndicator(tabSwitcher);
 };
 
 const updateCounterText = (type) => {
   const counter = document.getElementById('list-counter');
   if (!counter) return;
-  const count = tablesState[type].data.length;
+  const state = tablesState[type];
+  const total = state.data.length;
+  const filtered = state.filteredData?.length ?? total;
   let label;
   if (type === 'servers') {
-    label = count === 1 ? 'server' : 'servers';
+    label = total === 1 ? 'server' : 'servers';
   } else {
-    label = count === 1 ? 'game' : 'games';
+    label = total === 1 ? 'game' : 'games';
   }
-  counter.textContent = `${count} ${label}`;
+  if (searchQuery && filtered !== total) {
+    counter.textContent = `${filtered} of ${total} ${label}`;
+  } else {
+    counter.textContent = `${total} ${label}`;
+  }
+};
+
+const handleArrowKeyNavigation = (e, tabs, onSelect) => {
+  const index = tabs.indexOf(e.currentTarget);
+  let newIndex;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+    newIndex = (index + 1) % tabs.length;
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    newIndex = (index - 1 + tabs.length) % tabs.length;
+  }
+  if (newIndex !== undefined) {
+    e.preventDefault();
+    tabs[newIndex].focus();
+    onSelect(tabs[newIndex]);
+  }
+};
+
+const initializeSidebarTabs = () => {
+  const sidebarTabsContainer =
+      document.querySelector('.sidebar-tabs:not(.tab-switcher)');
+  const sidebarTabs = document.querySelectorAll(
+      '.sidebar-tabs:not(.tab-switcher) .sidebar-tab');
+  const sidebarPanels = document.querySelectorAll('.sidebar-tab-panel');
+
+  sidebarTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const targetTab = tab.dataset.sidebarTab;
+
+      sidebarTabs.forEach(t => {
+        const isActive = t.dataset.sidebarTab === targetTab;
+        t.classList.toggle('sidebar-tab--active', isActive);
+        t.setAttribute('aria-selected', isActive);
+      });
+
+      sidebarPanels.forEach(panel => {
+        const isTarget = panel.id === `${targetTab}-panel`;
+        panel.classList.toggle('sidebar-tab-panel--hidden', !isTarget);
+      });
+
+      if (sidebarTabsContainer) updateTabIndicator(sidebarTabsContainer);
+    });
+
+    tab.addEventListener('keydown', (e) => {
+      handleArrowKeyNavigation(
+          e, [...sidebarTabs], (nextTab) => nextTab.click());
+    });
+  });
+
+  if (sidebarTabsContainer) updateTabIndicator(sidebarTabsContainer);
+};
+
+const resetSearch = (searchInput, options = {}) => {
+  searchInput.value = '';
+  searchQuery = '';
+  searchInput.closest('.search-input-wrapper')?.classList.remove('has-value');
+  Object.keys(tablesState).forEach(type => {
+    renderTable(type);
+  });
+  updateCounterText(activeTab);
+  if (options.focus) searchInput.focus();
+  if (options.blur) searchInput.blur();
 };
 
 const initializeTables = () => {
-  const tabChips = document.querySelectorAll('.tab-switcher .md3-chip');
-  tabChips.forEach(chip => {
-    chip.addEventListener('click', () => switchTab(chip.dataset.tab));
-    chip.addEventListener('keydown', (e) => {
-      const chips = [...tabChips];
-      const index = chips.indexOf(chip);
-      let newIndex;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-        newIndex = (index + 1) % chips.length;
-      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-        newIndex = (index - 1 + chips.length) % chips.length;
-      }
-      if (newIndex !== undefined) {
-        e.preventDefault();
-        chips[newIndex].focus();
-        switchTab(chips[newIndex].dataset.tab);
-      }
+  const tabButtons = document.querySelectorAll('.tab-switcher .sidebar-tab');
+  tabButtons.forEach(tabBtn => {
+    tabBtn.addEventListener('click', () => switchTab(tabBtn.dataset.tab));
+    tabBtn.addEventListener('keydown', (e) => {
+      handleArrowKeyNavigation(
+          e, [...tabButtons], (nextTab) => switchTab(nextTab.dataset.tab));
     });
   });
   document.getElementById('refresh-active-list')
       ?.addEventListener('click', () => fetchData(activeTab));
+
+  const searchInput = document.getElementById('table-search');
+  const searchClearBtn = document.getElementById('search-clear-btn');
+  if (searchInput) {
+    const updateSearchHasValue = () => {
+      searchInput.closest('.search-input-wrapper')
+          ?.classList.toggle('has-value', searchInput.value.length > 0);
+    };
+
+    searchInput.addEventListener('input', debounce(() => {
+                                   searchQuery = searchInput.value.trim();
+                                   updateSearchHasValue();
+                                   Object.keys(tablesState).forEach(type => {
+                                     renderTable(type);
+                                   });
+                                   updateCounterText(activeTab);
+                                 }, 200));
+
+    searchClearBtn?.addEventListener('click', () => {
+      resetSearch(searchInput, {focus: true});
+    });
+
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        resetSearch(searchInput, {blur: true});
+      }
+    });
+  }
 
   Object.keys(tablesState).forEach(type => {
     const state = tablesState[type];
@@ -1170,3 +1327,11 @@ window.addEventListener('beforeunload', () => {
 
 initIntersectionObserver();
 initializeTables();
+initializeSidebarTabs();
+updateAllTabIndicators();
+
+const onWindowResize = debounce(() => {
+  handleResize();
+  updateAllTabIndicators();
+}, 150);
+window.addEventListener('resize', onWindowResize);
