@@ -12,8 +12,9 @@
 
   <link rel="canonical" href="https://kaillerareborn.github.io">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
-  <link rel="dns-prefetch" href="https://github.com">
-  <link rel="dns-prefetch" href="https://kr.2manygames.fr">
+  <link rel="dns-prefetch" href="https://github.com/">
+  <link rel="dns-prefetch" href="https://kaillerareborn.2manygames.fr/">
+  <link rel="dns-prefetch" href="https://kr.2manygames.fr/">
   <link rel="stylesheet" href="styles.css">
 
   <meta property="og:type" content="website">
@@ -53,7 +54,7 @@
       <h1 class="visually-hidden">Kaillera Reborn - Netplay for Emulators</h1>
       <a href="https://kaillerareborn.github.io" aria-label="Kaillera Reborn home">
         <img src="images/kaillerareborn_logo.png" alt="Kaillera Reborn" class="glass-logo" fetchpriority="high"
-          loading="eager" decoding="async">
+          decoding="async">
       </a>
     </div>
   </header>
@@ -182,51 +183,71 @@
             </div>
           </div>
           <div class="glass-card-content">
-            <div class="glass-table-container list-tab" id="servers-tab" role="tabpanel"
-              aria-labelledby="btn-show-servers">
-              <table id="server-table" class="glass-table">
-                <thead>
-                  <tr>
-                    <th class="sortable" data-sort="serverName">Server</th>
-                    <th class="sortable" data-sort="location">Location</th>
-                    <th class="sortable" data-sort="numUsers">Users</th>
-                    <th class="sortable" data-sort="numGames">Games</th>
-                    <th class="sortable" data-sort="version">Version</th>
-                    <th class="col-ip">IP</th>
-                  </tr>
-                </thead>
-                <tbody id="server-table-body"></tbody>
-              </table>
+            <div class="glass-scroll-pair list-tab" id="servers-tab" role="tabpanel" aria-labelledby="btn-show-servers">
+              <div class="glass-scroll-box">
+                <div class="glass-scroll-content">
+                  <table id="server-table" class="glass-table">
+                    <thead>
+                      <tr>
+                        <th class="sortable" data-sort="serverName">Server</th>
+                        <th class="sortable" data-sort="location">Location</th>
+                        <th class="sortable" data-sort="numUsers">Users</th>
+                        <th class="sortable" data-sort="numGames">Games</th>
+                        <th class="sortable" data-sort="version">Version</th>
+                        <th class="col-ip">IP</th>
+                      </tr>
+                    </thead>
+                    <tbody id="server-table-body"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="glass-scrollbar-col" aria-hidden="true">
+                <div class="glass-scrollbar-sizer"></div>
+              </div>
             </div>
-            <div class="glass-table-container list-tab list-tab--hidden" id="games-tab" role="tabpanel"
+            <div class="glass-scroll-pair list-tab list-tab--hidden" id="games-tab" role="tabpanel"
               aria-labelledby="btn-show-games">
-              <table id="game-table" class="glass-table">
-                <thead>
-                  <tr>
-                    <th class="sortable" data-sort="gameName">Game</th>
-                    <th class="sortable" data-sort="emulatorName">Emulator</th>
-                    <th class="sortable" data-sort="userName">User</th>
-                    <th class="sortable" data-sort="playerCount">Players</th>
-                    <th class="sortable" data-sort="serverName">Server</th>
-                    <th class="sortable" data-sort="location">Location</th>
-                    <th class="col-ip">IP</th>
-                  </tr>
-                </thead>
-                <tbody id="game-table-body"></tbody>
-              </table>
+              <div class="glass-scroll-box">
+                <div class="glass-scroll-content">
+                  <table id="game-table" class="glass-table">
+                    <thead>
+                      <tr>
+                        <th class="sortable" data-sort="gameName">Game</th>
+                        <th class="sortable" data-sort="emulatorName">Emulator</th>
+                        <th class="sortable" data-sort="userName">User</th>
+                        <th class="sortable" data-sort="playerCount">Players</th>
+                        <th class="sortable" data-sort="serverName">Server</th>
+                        <th class="sortable" data-sort="location">Location</th>
+                        <th class="col-ip">IP</th>
+                      </tr>
+                    </thead>
+                    <tbody id="game-table-body"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="glass-scrollbar-col" aria-hidden="true">
+                <div class="glass-scrollbar-sizer"></div>
+              </div>
             </div>
-            <div class="glass-table-container list-tab list-tab--hidden" id="p2p-tab" role="tabpanel"
+            <div class="glass-scroll-pair list-tab list-tab--hidden" id="p2p-tab" role="tabpanel"
               aria-labelledby="btn-show-p2p">
-              <table id="p2p-table" class="glass-table">
-                <thead>
-                  <tr>
-                    <th class="sortable" data-sort="gameName">Game</th>
-                    <th class="sortable" data-sort="emulatorName">Emulator</th>
-                    <th class="sortable" data-sort="userName">User</th>
-                  </tr>
-                </thead>
-                <tbody id="p2p-table-body"></tbody>
-              </table>
+              <div class="glass-scroll-box">
+                <div class="glass-scroll-content">
+                  <table id="p2p-table" class="glass-table">
+                    <thead>
+                      <tr>
+                        <th class="sortable" data-sort="gameName">Game</th>
+                        <th class="sortable" data-sort="emulatorName">Emulator</th>
+                        <th class="sortable" data-sort="userName">User</th>
+                      </tr>
+                    </thead>
+                    <tbody id="p2p-table-body"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="glass-scrollbar-col" aria-hidden="true">
+                <div class="glass-scrollbar-sizer"></div>
+              </div>
             </div>
           </div>
         </article>
@@ -238,8 +259,8 @@
             <nav class="glass-footer-links" aria-label="Footer links">
               <a class="glass-link" href="https://2manygames.fr/" target="_blank" rel="noopener noreferrer">2Many
                 Games</a>
-              <a class="glass-link" href="https://god-weapon.github.io/" target="_blank" rel="noopener noreferrer">God
-                Weapon</a>
+              <a class="glass-link" href="https://open-kaillera.github.io/" target="_blank"
+                rel="noopener noreferrer">Open Kaillera</a>
             </nav>
             <hr class="glass-footer-hr" aria-hidden="true">
             <nav class="glass-social-container" aria-label="Social media links">

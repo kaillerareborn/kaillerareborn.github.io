@@ -31,24 +31,25 @@ Social media:
 - [@caromdreamer](https://github.com/caromdreamer)
   - [**Kaillera Game Sync Protocol**](https://github.com/caromdreamer/direlera-rs/blob/master/GAME_SYNC_PROTOCOL.md)
   - [**Kaillera Protocol Dissector**](https://github.com/caromdreamer/direlera-rs/blob/master/kaillera.lua)
+- [@hopskipnfall](https://github.com/hopskipnfall)
+  - [**N64 Controller Input Encoding**](https://github.com/hopskipnfall/EmuLinker-K/blob/master/docs/n64_controller_encoding.md)
 
 ## Emulators
 
-- ([Archive](https://kr.2manygames.fr/emulators/))
 - [**RMG-K**](https://github.com/Jay-Day/RMG-K "Nintendo 64")
 - [**Snes9x++**](https://github.com/horsepijjd/snes9xpp "Super Nintendo Entertainment System")
 - [**SuperSnes9x**](https://github.com/shanytc/snes9x "Super Nintendo Entertainment System")
 
-## Front-ends
+## Frontends
 
-- [**RetroArch-K**](https://god-weapon.github.io/ "Multisystem")
+- [**RetroArch-K**](https://kaillerareborn.github.io/ "Multisystem")
 
 ## Kaillera clients
 
 - [**KailleraNET**](https://github.com/benbaker76/KailleraNET)
 - [**KailleraPlus**](https://github.com/kwilson21/Kaillera-Plus-Client) ([Plugin](https://github.com/kwilson21/Kaillera-Plus-Plugin))
 - [**n02-rmg**](https://github.com/Jay-Day/n02-rmg)
-- [**Open Kaillera**](https://kaillerareborn.github.io/)
+- [**Open Kaillera**](https://open-kaillera.github.io/)
 - [**Supraclient**](https://github.com/God-Weapon/SupraclientC)
 
 ## Kaillera servers
