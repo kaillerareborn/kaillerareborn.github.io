@@ -37,8 +37,9 @@ Social media:
 ## Emulators
 
 - [**RMG-K**](https://github.com/Jay-Day/RMG-K "Nintendo 64")
-- [**Snes9x++**](https://github.com/horsepijjd/snes9xpp "Super Nintendo Entertainment System")
-- [**SuperSnes9x**](https://github.com/shanytc/snes9x "Super Nintendo Entertainment System")
+- [**Snes9x++**](https://github.com/horsepijjd/snes9xpp "Super Famicom (Super Nintendo Entertainment System)")
+- [**SuperSnes9x**](https://github.com/shanytc/snes9x "Super Famicom (Super Nintendo Entertainment System)")
+- [**VirtuaNES-K**](https://github.com/horsepijjd/virtuanes-k "Famicom (Nintendo Entertainment System)")
 
 ## Frontends
 

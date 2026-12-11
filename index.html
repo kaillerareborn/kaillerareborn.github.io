@@ -49,6 +49,8 @@
 
 <body>
 
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
   <header class="glass-header">
     <div class="glass-header-container container">
       <h1 class="visually-hidden">Kaillera Reborn - Netplay for Emulators</h1>
@@ -187,14 +189,15 @@
               <div class="glass-scroll-box">
                 <div class="glass-scroll-content">
                   <table id="server-table" class="glass-table">
+                    <caption class="visually-hidden">Master Server List</caption>
                     <thead>
                       <tr>
-                        <th class="sortable" data-sort="serverName">Server</th>
-                        <th class="sortable" data-sort="location">Location</th>
-                        <th class="sortable" data-sort="numUsers">Users</th>
-                        <th class="sortable" data-sort="numGames">Games</th>
-                        <th class="sortable" data-sort="version">Version</th>
-                        <th class="col-ip">IP</th>
+                        <th class="sortable" data-sort="serverName" scope="col">Server</th>
+                        <th class="sortable" data-sort="location" scope="col">Location</th>
+                        <th class="sortable" data-sort="numUsers" scope="col">Users</th>
+                        <th class="sortable" data-sort="numGames" scope="col">Games</th>
+                        <th class="sortable" data-sort="version" scope="col">Version</th>
+                        <th class="col-ip" scope="col">IP</th>
                       </tr>
                     </thead>
                     <tbody id="server-table-body"></tbody>
@@ -210,15 +213,16 @@
               <div class="glass-scroll-box">
                 <div class="glass-scroll-content">
                   <table id="game-table" class="glass-table">
+                    <caption class="visually-hidden">Waiting Game List</caption>
                     <thead>
                       <tr>
-                        <th class="sortable" data-sort="gameName">Game</th>
-                        <th class="sortable" data-sort="emulatorName">Emulator</th>
-                        <th class="sortable" data-sort="userName">User</th>
-                        <th class="sortable" data-sort="playerCount">Players</th>
-                        <th class="sortable" data-sort="serverName">Server</th>
-                        <th class="sortable" data-sort="location">Location</th>
-                        <th class="col-ip">IP</th>
+                        <th class="sortable" data-sort="gameName" scope="col">Game</th>
+                        <th class="sortable" data-sort="emulatorName" scope="col">Emulator</th>
+                        <th class="sortable" data-sort="userName" scope="col">User</th>
+                        <th class="sortable" data-sort="playerCount" scope="col">Players</th>
+                        <th class="sortable" data-sort="serverName" scope="col">Server</th>
+                        <th class="sortable" data-sort="location" scope="col">Location</th>
+                        <th class="col-ip" scope="col">IP</th>
                       </tr>
                     </thead>
                     <tbody id="game-table-body"></tbody>
@@ -234,11 +238,12 @@
               <div class="glass-scroll-box">
                 <div class="glass-scroll-content">
                   <table id="p2p-table" class="glass-table">
+                    <caption class="visually-hidden">P2P Game List</caption>
                     <thead>
                       <tr>
-                        <th class="sortable" data-sort="gameName">Game</th>
-                        <th class="sortable" data-sort="emulatorName">Emulator</th>
-                        <th class="sortable" data-sort="userName">User</th>
+                        <th class="sortable" data-sort="gameName" scope="col">Game</th>
+                        <th class="sortable" data-sort="emulatorName" scope="col">Emulator</th>
+                        <th class="sortable" data-sort="userName" scope="col">User</th>
                       </tr>
                     </thead>
                     <tbody id="p2p-table-body"></tbody>

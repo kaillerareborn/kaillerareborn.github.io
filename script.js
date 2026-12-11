@@ -504,6 +504,7 @@ const oldEmulatorsData = [
     category: "Arcade",
     id: "arcade-menu",
     items: [
+      { type: "header", text: "Arcade" },
       {
         type: "link",
         text: "MAME32k",
@@ -718,7 +719,7 @@ const downloadsData = {
   emulators: [
     {
       title: "Archive",
-      subtitle: "Old Emulators",
+      subtitle: "Various",
       type: "menu",
       menuId: "old-emulators-popup",
       sourceUrl: "https://kr.2manygames.fr/src/",
@@ -732,10 +733,17 @@ const downloadsData = {
     },
     {
       title: "Snes9x++",
-      subtitle: "Super Nintendo",
+      subtitle: "Super Famicom",
       type: "single",
       downloadUrl: "https://github.com/horsepijjd/snes9xpp/releases",
       sourceUrl: "https://github.com/horsepijjd/snes9xpp",
+    },
+    {
+      title: "VirtuaNES-K",
+      subtitle: "Famicom",
+      type: "single",
+      downloadUrl: "https://github.com/horsepijjd/virtuanes-k/releases",
+      sourceUrl: "https://github.com/horsepijjd/virtuanes-k",
     },
     {
       title: "RetroArch-K",

@@ -221,7 +221,6 @@
   h6 {
     font-family: var(--font-family-base);
     font-weight: 700;
-    letter-spacing: -0.02em;
   }
 
   body {
@@ -439,7 +438,6 @@
     font-family: inherit;
     font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.01em;
     cursor: pointer;
     transition: color var(--transition-std);
     white-space: nowrap;
@@ -566,7 +564,7 @@
     color: var(--text-color-secondary);
     text-transform: uppercase;
     font-weight: 700;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.6px;
   }
 
   .download-buttons {
@@ -822,7 +820,7 @@
 
   .glass-scroll-pair {
     display: flex;
-    gap: 2px;
+    gap: 4px;
     width: 100%;
     max-width: 100%;
     min-width: 0;
@@ -838,8 +836,7 @@
 
   .glass-scroll-box {
     display: flex;
-    flex: 0 0 calc(100% - 8px - 2px);
-    width: calc(100% - 8px - 2px);
+    flex: 0 0 calc(100% - 8px - 4px);
     height: 100%;
     border: 1px solid var(--divider-color);
     border-radius: var(--shape-corner-md);
@@ -907,7 +904,7 @@
     color: var(--text-color);
     font-size: 11px;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.6px;
   }
 
   .glass-table th.sortable {
@@ -2020,3 +2017,59 @@
     }
   }
 }
+  .skip-link {
+    position: absolute;
+    top: -100%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: var(--space-sm) var(--space-md);
+    background: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    font-weight: 600;
+    border-radius: var(--shape-corner-md);
+    z-index: 100000;
+    transition: top var(--transition-fast);
+    text-decoration: none;
+    box-shadow: var(--glass-shadow-elevated);
+  }
+
+  .skip-link:focus {
+    top: var(--space-sm);
+  }
+
+  .content-visibility-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 200px;
+  }
+
+  .isolate-component {
+    contain: layout style paint;
+  }
+  .skip-link {
+    position: absolute;
+    top: -100%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: var(--space-sm) var(--space-md);
+    background: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    font-weight: 600;
+    border-radius: var(--shape-corner-md);
+    z-index: 100000;
+    transition: top var(--transition-fast);
+    text-decoration: none;
+    box-shadow: var(--glass-shadow-elevated);
+}
+
+  .skip-link:focus {
+    top: var(--space-sm);
+  }
+
+  .content-visibility-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 200px;
+  }
+
+  .isolate-component {
+    contain: layout style paint;
+  }
