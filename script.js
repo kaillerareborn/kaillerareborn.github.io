@@ -17,6 +17,16 @@ const skeletonHTML = `
   </div>
 `;
 
+const TRANSITION_SETTLE_MS = 250;
+
+const getFocusableElements = (element) => {
+  return Array.from(element.querySelectorAll(focusableSelector)).filter((el) => {
+    const style = getComputedStyle(el);
+    if (style.display === "none" || style.visibility === "hidden") return false;
+    return el.getClientRects().length > 0;
+  });
+};
+
 const animateShow = (element) => {
   if (!element) return;
   element.dataset.isClosing = "false";
@@ -52,10 +62,20 @@ const animateHide = (element, onHidden = null) => {
   setTimeout(cleanup, TRANSITION_SETTLE_MS);
 };
 
-const TRANSITION_SETTLE_MS = 250;
-
 const toggleScrollLock = (shouldLock) => {
   document.body.classList.toggle("popup-open", shouldLock);
+  const main = document.getElementById("main-content");
+  const header = document.querySelector(".glass-header");
+  for (const el of [main, header]) {
+    if (!el) continue;
+    if (shouldLock) {
+      el.setAttribute("inert", "");
+      el.setAttribute("aria-hidden", "true");
+    } else {
+      el.removeAttribute("inert");
+      el.removeAttribute("aria-hidden");
+    }
+  }
 };
 
 const isExternalUrl = (url) =>
@@ -99,10 +119,8 @@ const closeActiveSubPopup = () => {
   activeSubPopup = null;
 };
 
-const closeAllChips = (exceptChip = null, restoreFocus = false) => {
+const closeAllChips = (restoreFocus = false) => {
   for (const chip of document.querySelectorAll(".md3-chip-popup")) {
-    if (chip === exceptChip) continue;
-
     chip.classList.remove(
       "md3-chip--active",
       "md3-popup-right",
@@ -117,14 +135,14 @@ const closeAllChips = (exceptChip = null, restoreFocus = false) => {
   }
   closeActiveSubPopup();
 
-  if (restoreFocus && activeChipTrigger && !exceptChip) {
+  if (restoreFocus && activeChipTrigger) {
     if (document.body.contains(activeChipTrigger)) activeChipTrigger.focus();
     activeChipTrigger = null;
   }
 };
 
 const trapFocus = (element, event) => {
-  const focusableContent = element.querySelectorAll(focusableSelector);
+  const focusableContent = getFocusableElements(element);
   if (focusableContent.length === 0) {
     event.preventDefault();
     return;
@@ -157,28 +175,29 @@ const openMainPopup = async (triggerElement) => {
 
   if (!url || !popup || !popupContentWrapper) return;
 
-  closeAllChips(null, false);
+  closeAllChips(false);
 
   lastFocusedElement =
-    document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null;
+    triggerElement instanceof HTMLElement
+      ? triggerElement
+      : document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
 
   popupContentWrapper.innerHTML = skeletonHTML;
 
-  toggleScrollLock(true);
-
   const overlay = document.querySelector(".overlay");
-  if (overlay) requestAnimationFrame(() => animateShow(overlay));
+  if (overlay) animateShow(overlay);
 
   popup.removeAttribute("aria-hidden");
   popup.removeAttribute("inert");
-  requestAnimationFrame(() => animateShow(popup));
+  animateShow(popup);
 
   document.addEventListener("keydown", handlePopupKeydown);
 
   const closeBtn = popup.querySelector(".close");
   closeBtn?.focus();
+  toggleScrollLock(true);
 
   if (contentCache.has(type)) {
     renderPopupContent(
@@ -312,9 +331,17 @@ const adjustPreWidths = (wrapper) => {
 
 const closeMainPopup = () => {
   const popup = document.getElementById("popup");
+  if (!popup?.classList.contains("show")) return;
+
   const overlay = document.querySelector(".overlay");
 
   document.removeEventListener("keydown", handlePopupKeydown);
+
+  if (popup.contains(document.activeElement)) {
+    document.activeElement.blur();
+  }
+
+  toggleScrollLock(false);
 
   animateHide(popup, () => {
     popup.setAttribute("aria-hidden", "true");
@@ -323,15 +350,12 @@ const closeMainPopup = () => {
 
   animateHide(overlay);
 
-  setTimeout(() => {
-    toggleScrollLock(false);
-    lastFocusedElement?.focus();
-    lastFocusedElement = null;
-  }, TRANSITION_SETTLE_MS);
+  if (lastFocusedElement?.isConnected) lastFocusedElement.focus();
+  lastFocusedElement = null;
 };
 
 const handleGlobalClose = () => {
-  closeAllChips(null, true);
+  closeAllChips(true);
   closeMainPopup();
 };
 
@@ -358,44 +382,7 @@ const checkPopupPosition = (chip, popup) => {
   }
 };
 
-const createRipple = (event) => {
-  const button = event.currentTarget;
-  const diameter = Math.max(button.clientWidth, button.clientHeight);
-  const radius = diameter / 2;
-  const rect = button.getBoundingClientRect();
-
-  const circle = document.createElement("span");
-  circle.className = "ripple";
-
-  circle.style.width = circle.style.height = `${diameter}px`;
-  circle.style.left = `${event.clientX - rect.left - radius}px`;
-  circle.style.top = `${event.clientY - rect.top - radius}px`;
-
-  const existingRipple = button.querySelector(".ripple");
-  if (existingRipple) {
-    existingRipple.remove();
-  }
-
-  button.appendChild(circle);
-
-  circle.addEventListener(
-    "animationend",
-    () => {
-      circle.remove();
-    },
-    { once: true },
-  );
-};
-
 document.addEventListener("click", (e) => {
-  const target = e.target.closest(".ripple-target");
-  if (target)
-    createRipple({
-      currentTarget: target,
-      clientX: e.clientX,
-      clientY: e.clientY,
-    });
-
   const popupTrigger = e.target.closest("[data-trigger-popup]");
   if (popupTrigger) {
     e.preventDefault();
@@ -416,7 +403,7 @@ document.addEventListener("click", (e) => {
     const popup = chip.querySelector(".md3-small-popup");
     const wasOpen = popup?.classList.contains("show");
 
-    closeAllChips(null, false);
+    closeAllChips(false);
 
     if (!wasOpen && popup) {
       activeChipTrigger = button;
@@ -424,6 +411,8 @@ document.addEventListener("click", (e) => {
       animateShow(popup);
       button?.setAttribute("aria-expanded", "true");
       chip.classList.add("md3-chip--active");
+      const firstFocusable = getFocusableElements(popup)[0];
+      firstFocusable?.focus();
     } else {
       activeChipTrigger = null;
     }
@@ -481,7 +470,13 @@ const initializeSubMenus = () => {
     triggerBtn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
-      activeSubPopup === subPopup ? closeActiveSubPopup() : openSubmenu();
+      if (activeSubPopup === subPopup) {
+        closeActiveSubPopup();
+      } else {
+        openSubmenu();
+        const firstFocusable = getFocusableElements(subPopup)[0];
+        firstFocusable?.focus();
+      }
     });
 
     triggerBtn.addEventListener("focus", () => {
@@ -653,7 +648,7 @@ const createMenuLink = (text, url, extraClasses = "") => {
   const itemDiv = document.createElement("div");
   itemDiv.className = `md3-popup-item ${extraClasses}`;
   const link = document.createElement("a");
-  link.className = "md3-popup-link ripple-target";
+  link.className = "md3-popup-link";
   link.href = url;
   link.textContent = text;
   link.setAttribute("role", "menuitem");
@@ -673,7 +668,7 @@ const renderMultiMenu = (containerId, data) => {
 
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "md3-popup-link md3-popup-with-arrow ripple-target";
+    button.className = "md3-popup-link md3-popup-with-arrow";
     button.setAttribute("aria-expanded", "false");
     button.setAttribute("aria-haspopup", "true");
     button.setAttribute("aria-controls", id);
@@ -682,6 +677,7 @@ const renderMultiMenu = (containerId, data) => {
     const submenuDiv = document.createElement("div");
     submenuDiv.id = id;
     submenuDiv.className = "md3-small-popup md3-small-popup--level2";
+    submenuDiv.setAttribute("role", "menu");
     submenuDiv.setAttribute("aria-label", `${category} emulators`);
 
     for (const { type, text, url } of items) {
@@ -723,6 +719,13 @@ const downloadsData = {
       type: "menu",
       menuId: "old-emulators-popup",
       sourceUrl: "https://kr.2manygames.fr/src/",
+    },
+    {
+      title: "FCEUXK",
+      subtitle: "Famicom",
+      type: "single",
+      downloadUrl: "https://github.com/horsepijjd/fceuxk/releases",
+      sourceUrl: "https://github.com/horsepijjd/fceuxk",
     },
     {
       title: "RMG-K",
@@ -826,10 +829,11 @@ const buildDownloadRow = (item) => {
 
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "download-btn ripple-target";
+    btn.className = "download-btn";
     btn.setAttribute("aria-haspopup", "true");
     btn.setAttribute("aria-expanded", "false");
     btn.setAttribute("aria-controls", item.menuId);
+    btn.setAttribute("aria-label", `Download ${item.title}`);
     btn.textContent = "Download";
 
     const popup = document.createElement("div");
@@ -842,7 +846,7 @@ const buildDownloadRow = (item) => {
     buttons.appendChild(popupWrapper);
   } else {
     const dlnLink = document.createElement("a");
-    dlnLink.className = "download-btn ripple-target";
+    dlnLink.className = "download-btn";
     dlnLink.href = item.downloadUrl;
     setExternalLink(dlnLink, item.downloadUrl);
     dlnLink.setAttribute("aria-label", `Download ${item.title}`);
@@ -852,11 +856,11 @@ const buildDownloadRow = (item) => {
 
   if (item.sourceUrl) {
     const srcLink = document.createElement("a");
-    srcLink.className = "src-btn ripple-target";
+    srcLink.className = "src-btn";
     srcLink.href = item.sourceUrl;
     setExternalLink(srcLink, item.sourceUrl);
     srcLink.setAttribute("aria-label", `${item.title} source code`);
-    srcLink.textContent = "Source";
+    srcLink.textContent = "src";
     buttons.appendChild(srcLink);
   }
 
@@ -1038,7 +1042,7 @@ const fetchData = async (type) => {
 
     state.data = data;
     filterData(type);
-    renderTable(type);
+    if (type === activeTab) renderTable(type);
   } catch (error) {
     console.error(`Failed to fetch ${type} list:`, error);
     state.data = [];
@@ -1082,8 +1086,9 @@ const createCell = (text, type = "text", options = {}) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "copy-btn-mini";
-    button.textContent = "Copy";
-    button.setAttribute("aria-label", "Copy IP address");
+    button.textContent = "Copy IP";
+    button.setAttribute("aria-label", `Copy IP address ${text}`);
+    button.dataset.ip = text;
     button.addEventListener("click", () => copyToClipboard(text, button));
     wrapper.appendChild(button);
     td.appendChild(wrapper);
@@ -1101,6 +1106,7 @@ const createCell = (text, type = "text", options = {}) => {
 
       const dot = document.createElement("span");
       dot.className = "status-dot";
+      dot.setAttribute("aria-hidden", "true");
       const count = parseInt(text) || 0;
       if (count > 0) {
         dot.classList.add("status-active");
@@ -1226,8 +1232,10 @@ const renderTable = (type) => {
 
 const copyToClipboard = (text, button) => {
   if (activeCopyButton && activeCopyButton !== button) {
-    activeCopyButton.textContent = "Copy";
+    activeCopyButton.textContent = "Copy IP";
     activeCopyButton.classList.remove("copied");
+    const ip = activeCopyButton.dataset.ip;
+    if (ip) activeCopyButton.setAttribute("aria-label", `Copy IP address ${ip}`);
   }
 
   navigator.clipboard
@@ -1235,12 +1243,14 @@ const copyToClipboard = (text, button) => {
     .then(() => {
       button.textContent = "Copied!";
       button.classList.add("copied");
+      button.setAttribute("aria-label", "Copied!");
       activeCopyButton = button;
 
       setTimeout(() => {
         if (activeCopyButton === button) {
-          button.textContent = "Copy";
+          button.textContent = "Copy IP";
           button.classList.remove("copied");
+          button.setAttribute("aria-label", `Copy IP address ${text}`);
           activeCopyButton = null;
         }
       }, 2000);
@@ -1273,11 +1283,15 @@ const updateTabIndicator = (tabsContainer) => {
 
   const tabRect = activeTab.getBoundingClientRect();
   const containerRect = tabsContainer.getBoundingClientRect();
+  const borderLeft = parseFloat(getComputedStyle(tabsContainer).borderLeftWidth) || 0;
 
-  const left = tabRect.left - containerRect.left;
-  const width = tabRect.width;
+  const inset = 2;
+  const left = Math.round(tabRect.left - containerRect.left - borderLeft) - inset;
+  const right = Math.round(tabRect.right - containerRect.left - borderLeft) + inset;
+  const width = right - left;
 
-  indicator.style.transform = `translateX(${left}px)`;
+  indicator.style.left = `${left}px`;
+  indicator.style.transform = "none";
   indicator.style.width = `${width}px`;
 };
 
@@ -1301,7 +1315,8 @@ const setActivePills = (containerSelector, datasetKey, activeValue) => {
     .forEach((tabBtn) => {
       const isActive = tabBtn.dataset[datasetKey] === activeValue;
       tabBtn.classList.toggle("sidebar-tab--active", isActive);
-      tabBtn.setAttribute("aria-selected", isActive);
+      tabBtn.setAttribute("aria-selected", String(isActive));
+      tabBtn.setAttribute("tabindex", isActive ? "0" : "-1");
     });
 };
 
@@ -1314,7 +1329,18 @@ const switchTab = (tab) => {
   Object.keys(tablesState).forEach((type) => {
     const tabElement = document.getElementById(tablesState[type].tabId);
     tabElement?.classList.toggle("list-tab--hidden", type !== tab);
+    tabElement?.toggleAttribute("hidden", type !== tab);
   });
+
+  const state = tablesState[tab];
+  if (state.data && state.data.length > 0) {
+    renderTable(tab);
+    updateCounterText(tab);
+  } else {
+    const counter = document.getElementById("list-counter");
+    if (counter) counter.textContent = "Loading…";
+  }
+
   fetchData(tab);
 
   const tabSwitcher = document.querySelector(".tab-switcher");
@@ -1347,6 +1373,10 @@ const handleArrowKeyNavigation = (e, tabs, onSelect) => {
     newIndex = (index + 1) % tabs.length;
   } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
     newIndex = (index - 1 + tabs.length) % tabs.length;
+  } else if (e.key === "Home") {
+    newIndex = 0;
+  } else if (e.key === "End") {
+    newIndex = tabs.length - 1;
   }
   if (newIndex !== undefined) {
     e.preventDefault();
@@ -1362,6 +1392,9 @@ const initializeSidebarTabs = () => {
   const sidebarTabs = document.querySelectorAll(
     `${SIDEBAR_TABS_SELECTOR} .sidebar-tab`,
   );
+  sidebarTabs.forEach((tabBtn) => {
+    tabBtn.setAttribute("tabindex", tabBtn.classList.contains("sidebar-tab--active") ? "0" : "-1");
+  });
   const sidebarPanels = document.querySelectorAll(".sidebar-tab-panel");
 
   sidebarTabs.forEach((tab) => {
@@ -1373,6 +1406,7 @@ const initializeSidebarTabs = () => {
       sidebarPanels.forEach((panel) => {
         const isTarget = panel.id === `${targetTab}-panel`;
         panel.classList.toggle("sidebar-tab-panel--hidden", !isTarget);
+        panel.toggleAttribute("hidden", !isTarget);
       });
 
       if (sidebarTabsContainer) updateTabIndicator(sidebarTabsContainer);
@@ -1398,6 +1432,9 @@ const resetSearch = (searchInput, options = {}) => {
 const initializeTables = () => {
   const tabButtons = document.querySelectorAll(".tab-switcher .sidebar-tab");
   tabButtons.forEach((tabBtn) => {
+    tabBtn.setAttribute("tabindex", tabBtn.classList.contains("sidebar-tab--active") ? "0" : "-1");
+  });
+  tabButtons.forEach((tabBtn) => {
     tabBtn.addEventListener("click", () => switchTab(tabBtn.dataset.tab));
     tabBtn.addEventListener("keydown", (e) => {
       handleArrowKeyNavigation(e, [...tabButtons], (nextTab) =>
@@ -1413,9 +1450,11 @@ const initializeTables = () => {
   const searchClearBtn = document.getElementById("search-clear-btn");
   if (searchInput) {
     const updateSearchHasValue = () => {
+      const hasValue = searchInput.value.length > 0;
       searchInput
         .closest(".search-input-wrapper")
-        ?.classList.toggle("has-value", searchInput.value.length > 0);
+        ?.classList.toggle("has-value", hasValue);
+      if (searchClearBtn) searchClearBtn.tabIndex = hasValue ? 0 : -1;
     };
 
     searchInput.addEventListener(

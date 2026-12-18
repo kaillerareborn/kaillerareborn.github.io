@@ -36,6 +36,8 @@ Social media:
 
 ## Emulators
 
+- [**FCEUXK**](https://github.com/horsepijjd/fceuxk "Famicom (Nintendo Entertainment System)")
+- [**Gens64**](https://github.com/EmuLandNet/gens64 "Mega Drive, Mega-CD, Super 32X (Genesis, Sega CD, 32X)")
 - [**RMG-K**](https://github.com/Jay-Day/RMG-K "Nintendo 64")
 - [**Snes9x++**](https://github.com/horsepijjd/snes9xpp "Super Famicom (Super Nintendo Entertainment System)")
 - [**SuperSnes9x**](https://github.com/shanytc/snes9x "Super Famicom (Super Nintendo Entertainment System)")

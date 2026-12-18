@@ -89,7 +89,7 @@
                 <div class="info-icon">
                   <button type="button" class="icon-button" data-trigger-popup="emulators"
                     data-source="resources/emulators.html" aria-label="Information about emulators">
-                    <img src="images/info_icon.svg" alt="Info" loading="lazy">
+                    <img src="images/info_icon.svg" alt="" loading="lazy" aria-hidden="true">
                   </button>
                 </div>
               </div>
@@ -100,7 +100,7 @@
                   <div class="info-icon">
                     <button type="button" class="icon-button" data-trigger-popup="frontends"
                       data-source="resources/frontends.html" aria-label="Information about frontends">
-                      <img src="images/info_icon.svg" alt="Info" loading="lazy">
+                      <img src="images/info_icon.svg" alt="" loading="lazy" aria-hidden="true">
                     </button>
                   </div>
                 </div>
@@ -109,13 +109,13 @@
             </div>
 
             <div class="sidebar-tab-panel sidebar-tab-panel--hidden" id="clients-panel" role="tabpanel"
-              aria-labelledby="tab-clients">
+              aria-labelledby="tab-clients" hidden>
               <div class="sidebar-panel-header">
                 <h3 class="glass-title-medium">Clients</h3>
                 <div class="info-icon">
                   <button type="button" class="icon-button" data-trigger-popup="clients"
                     data-source="resources/clients.html" aria-label="Information about clients">
-                    <img src="images/info_icon.svg" alt="Info" loading="lazy">
+                    <img src="images/info_icon.svg" alt="" loading="lazy" aria-hidden="true">
                   </button>
                 </div>
               </div>
@@ -123,13 +123,13 @@
             </div>
 
             <div class="sidebar-tab-panel sidebar-tab-panel--hidden" id="servers-panel" role="tabpanel"
-              aria-labelledby="tab-servers">
+              aria-labelledby="tab-servers" hidden>
               <div class="sidebar-panel-header">
                 <h3 class="glass-title-medium">Servers</h3>
                 <div class="info-icon">
                   <button type="button" class="icon-button" data-trigger-popup="servers"
                     data-source="resources/servers.html" aria-label="Information about servers">
-                    <img src="images/info_icon.svg" alt="Info" loading="lazy">
+                    <img src="images/info_icon.svg" alt="" loading="lazy" aria-hidden="true">
                   </button>
                 </div>
               </div>
@@ -145,15 +145,15 @@
               <div class="sidebar-tabs tab-switcher" role="tablist" aria-label="List tabs">
                 <div class="sidebar-tab-indicator" aria-hidden="true"></div>
                 <button type="button" class="sidebar-tab sidebar-tab--active" id="btn-show-servers" data-tab="servers"
-                  role="tab" aria-selected="true">
+                  role="tab" aria-selected="true" aria-controls="servers-tab">
                   <span class="sidebar-tab-label">Master Server List</span>
                 </button>
                 <button type="button" class="sidebar-tab" id="btn-show-games" data-tab="games" role="tab"
-                  aria-selected="false">
+                  aria-selected="false" aria-controls="games-tab">
                   <span class="sidebar-tab-label">Waiting Game List</span>
                 </button>
                 <button type="button" class="sidebar-tab" id="btn-show-p2p" data-tab="p2p" role="tab"
-                  aria-selected="false">
+                  aria-selected="false" aria-controls="p2p-tab">
                   <span class="sidebar-tab-label">P2P Game List</span>
                 </button>
               </div>
@@ -179,7 +179,7 @@
                 <span id="list-counter" class="glass-body-small list-counter" aria-live="polite"></span>
                 <button type="button" class="icon-button refresh-button" id="refresh-active-list"
                   aria-label="Refresh active list">
-                  <img src="images/refresh_icon.svg" alt="Refresh icon" loading="lazy">
+                  <img src="images/refresh_icon.svg" alt="" loading="lazy" aria-hidden="true">
                 </button>
               </div>
             </div>
@@ -187,9 +187,10 @@
           <div class="glass-card-content">
             <div class="glass-scroll-pair list-tab" id="servers-tab" role="tabpanel" aria-labelledby="btn-show-servers">
               <div class="glass-scroll-box">
-                <div class="glass-scroll-content">
+                <div class="glass-scroll-content" tabindex="0" role="region" aria-label="Master Server List table"
+                  aria-describedby="servers-table-caption">
                   <table id="server-table" class="glass-table">
-                    <caption class="visually-hidden">Master Server List</caption>
+                    <caption id="servers-table-caption" class="visually-hidden">Master Server List</caption>
                     <thead>
                       <tr>
                         <th class="sortable" data-sort="serverName" scope="col">Server</th>
@@ -197,7 +198,7 @@
                         <th class="sortable" data-sort="numUsers" scope="col">Users</th>
                         <th class="sortable" data-sort="numGames" scope="col">Games</th>
                         <th class="sortable" data-sort="version" scope="col">Version</th>
-                        <th class="col-ip" scope="col">IP</th>
+                        <th class="col-ip" scope="col">IP address</th>
                       </tr>
                     </thead>
                     <tbody id="server-table-body"></tbody>
@@ -209,11 +210,12 @@
               </div>
             </div>
             <div class="glass-scroll-pair list-tab list-tab--hidden" id="games-tab" role="tabpanel"
-              aria-labelledby="btn-show-games">
+              aria-labelledby="btn-show-games" hidden>
               <div class="glass-scroll-box">
-                <div class="glass-scroll-content">
+                <div class="glass-scroll-content" tabindex="0" role="region" aria-label="Waiting Game List table"
+                  aria-describedby="games-table-caption">
                   <table id="game-table" class="glass-table">
-                    <caption class="visually-hidden">Waiting Game List</caption>
+                    <caption id="games-table-caption" class="visually-hidden">Waiting Game List</caption>
                     <thead>
                       <tr>
                         <th class="sortable" data-sort="gameName" scope="col">Game</th>
@@ -222,7 +224,7 @@
                         <th class="sortable" data-sort="playerCount" scope="col">Players</th>
                         <th class="sortable" data-sort="serverName" scope="col">Server</th>
                         <th class="sortable" data-sort="location" scope="col">Location</th>
-                        <th class="col-ip" scope="col">IP</th>
+                        <th class="col-ip" scope="col">IP address</th>
                       </tr>
                     </thead>
                     <tbody id="game-table-body"></tbody>
@@ -234,11 +236,12 @@
               </div>
             </div>
             <div class="glass-scroll-pair list-tab list-tab--hidden" id="p2p-tab" role="tabpanel"
-              aria-labelledby="btn-show-p2p">
+              aria-labelledby="btn-show-p2p" hidden>
               <div class="glass-scroll-box">
-                <div class="glass-scroll-content">
+                <div class="glass-scroll-content" tabindex="0" role="region" aria-label="P2P Game List table"
+                  aria-describedby="p2p-table-caption">
                   <table id="p2p-table" class="glass-table">
-                    <caption class="visually-hidden">P2P Game List</caption>
+                    <caption id="p2p-table-caption" class="visually-hidden">P2P Game List</caption>
                     <thead>
                       <tr>
                         <th class="sortable" data-sort="gameName" scope="col">Game</th>
@@ -270,16 +273,16 @@
             <hr class="glass-footer-hr" aria-hidden="true">
             <nav class="glass-social-container" aria-label="Social media links">
               <a class="glass-social-link" href="https://bsky.app/profile/kaillerareborn.bsky.social" target="_blank"
-                rel="noopener noreferrer" aria-label="Bluesky"><img src="images/bluesky_logo.svg" alt="Bluesky"
-                  class="glass-social-icon" loading="lazy"></a>
+                rel="noopener noreferrer" aria-label="Bluesky"><img src="images/bluesky_logo.svg" alt=""
+                  class="glass-social-icon" loading="lazy" aria-hidden="true"></a>
               <a class="glass-social-link" href="https://mastodon.social/@kaillerareborn" target="_blank"
-                rel="noopener noreferrer" aria-label="Mastodon"><img src="images/mastodon_logo.svg" alt="Mastodon"
-                  class="glass-social-icon" loading="lazy"></a>
+                rel="noopener noreferrer" aria-label="Mastodon"><img src="images/mastodon_logo.svg" alt=""
+                  class="glass-social-icon" loading="lazy" aria-hidden="true"></a>
               <a class="glass-social-link" href="https://twitter.com/kaillerareborn" target="_blank"
-                rel="noopener noreferrer" aria-label="Twitter"><img src="images/twitter_logo.svg" alt="Twitter"
-                  class="glass-social-icon" loading="lazy"></a>
+                rel="noopener noreferrer" aria-label="Twitter"><img src="images/twitter_logo.svg" alt=""
+                  class="glass-social-icon" loading="lazy" aria-hidden="true"></a>
               <a class="glass-social-link" href="mailto:kaillerareborn@secria.me" aria-label="Email"><img
-                  src="images/email_icon.svg" alt="Email" class="glass-social-icon" loading="lazy"></a>
+                  src="images/email_icon.svg" alt="" class="glass-social-icon" loading="lazy" aria-hidden="true"></a>
             </nav>
             <p class="glass-body-small copyright-text">&copy; 2026 Kaillera Reborn</p>
           </div>
@@ -300,8 +303,8 @@
     </section>
   </main>
 
-  <div id="popup" class="popup" aria-hidden="true" role="dialog" aria-modal="true" inert>
-    <div class="popup-content" tabindex="-1" aria-labelledby="popup-title">
+  <div id="popup" class="popup" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="popup-title" inert>
+    <div class="popup-content" tabindex="-1" role="document">
       <button type="button" class="close" aria-label="Close dialog"><span aria-hidden="true">&times;</span></button>
       <h2 id="popup-title">Loading...</h2>
       <div id="popup-content-wrapper" aria-live="polite" aria-atomic="true"></div>
